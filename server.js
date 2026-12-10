@@ -17,10 +17,25 @@ const DEFAULT_FALLBACK_IMAGE = 'https://images.unsplash.com/photo-1617788138017-
 const db = getDb();
 seedDatabase(db);
 
+const IS_SERVERLESS = Boolean(
+  process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT
+);
+
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '512kb' }));
+
+// Normalize Netlify Function paths so /api/* routes match identically in local Node & Netlify
+app.use((req, _res, next) => {
+  if (req.url.startsWith('/.netlify/functions/api')) {
+    const rest = req.url.slice('/.netlify/functions/api'.length) || '/';
+    req.url = rest.startsWith('/api') ? rest : `/api${rest.startsWith('/') ? rest : `/${rest}`}`;
+  } else if (IS_SERVERLESS && !req.url.startsWith('/api') && req.url !== '/' && !req.url.endsWith('.html') && !req.url.endsWith('.css') && !req.url.endsWith('.js')) {
+    req.url = `/api${req.url.startsWith('/') ? req.url : `/${req.url}`}`;
+  }
+  next();
+});
 
 // Security headers suitable for AI Studio iframe & standalone browsers
 app.use((req, res, next) => {
@@ -1390,6 +1405,11 @@ app.post('/api/admin/telegram/summary', requireAdmin, async (_req, res) => {
   res.json({ ok: true, ...tg, preview: summaryMsg });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`AVTO RAQAM server running on http://0.0.0.0:${PORT}`);
-});
+if (!IS_SERVERLESS) {
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`AVTO RAQAM server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+export { app };
+export default app;

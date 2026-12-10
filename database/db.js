@@ -5,7 +5,11 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const DB_PATH = path.join(__dirname, 'avto_raqam.sqlite');
+const IS_SERVERLESS = Boolean(
+  process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME || process.env.LAMBDA_TASK_ROOT
+);
+const DB_DIR = IS_SERVERLESS ? '/tmp' : __dirname;
+const DB_PATH = path.join(DB_DIR, 'avto_raqam.sqlite');
 
 let dbInstance = null;
 
@@ -14,8 +18,8 @@ export function getDb() {
     return dbInstance;
   }
 
-  if (!fs.existsSync(__dirname)) {
-    fs.mkdirSync(__dirname, { recursive: true });
+  if (!fs.existsSync(DB_DIR)) {
+    fs.mkdirSync(DB_DIR, { recursive: true });
   }
 
   dbInstance = new DatabaseSync(DB_PATH);
