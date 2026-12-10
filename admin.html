@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="uz" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AVTO RAQAM — Admin Boshqaruv Paneli</title>
+    <meta name="description" content="AVTO RAQAM ma'muriy boshqaruv, buyurtmalar va moliyaviy tahlil paneli." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <style>
+      .admin-auth-shell {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: var(--bg-surface);
+      }
+      .admin-auth-card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 32px;
+        box-shadow: var(--shadow-md);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+      .admin-layout {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 260px 1fr;
+      }
+      .admin-sidebar {
+        background: var(--bg-navy);
+        color: #f8fafc;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        padding: 20px 16px;
+        gap: 20px;
+      }
+      .admin-brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 8px;
+      }
+      .admin-brand-row .brand-wordmark {
+        color: #ffffff;
+      }
+      .admin-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        flex: 1;
+      }
+      .admin-nav-btn {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: #cbd5e1;
+        padding: 11px 14px;
+        border-radius: var(--radius-sm);
+        text-align: left;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: background-color 0.15s ease, color 0.15s ease;
+      }
+      .admin-nav-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+      .admin-nav-btn.active {
+        background: var(--accent);
+        color: #ffffff;
+        font-weight: 600;
+      }
+      .admin-sidebar-footer {
+        padding-top: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .admin-main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        background: var(--bg-surface);
+      }
+      .admin-topbar {
+        height: 64px;
+        background: var(--bg-elevated);
+        border-bottom: 1px solid var(--border);
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .admin-topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .admin-topbar-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-weight: 700;
+      }
+      .admin-content {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+      .kpi-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .kpi-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+      .kpi-value {
+        font-family: var(--font-display);
+        font-size: 1.45rem;
+        font-weight: 700;
+      }
+      .panel-card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .panel-head h2,
+      .panel-head h3 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.1rem;
+      }
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+      }
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+        min-width: 720px;
+      }
+      .data-table th,
+      .data-table td {
+        padding: 11px 14px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      .data-table th {
+        background: var(--bg-surface);
+        font-weight: 600;
+        color: var(--text-secondary);
+        font-size: 0.78rem;
+      }
+      .data-table tbody tr:hover {
+        background: var(--bg-surface);
+      }
+      .data-table tr:last-child td {
+        border-bottom: none;
+      }
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 0.65fr;
+        gap: 20px;
+      }
+      .chart-canvas-wrap {
+        width: 100%;
+        min-height: 260px;
+      }
+      .admin-form-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .checkbox-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+      }
+      .sidebar-mobile-toggle {
+        display: none;
+      }
+      @media (max-width: 1024px) {
+        .admin-layout {
+          grid-template-columns: 1fr;
+        }
+        .admin-sidebar {
+          position: fixed;
+          inset: 0 auto 0 0;
+          width: 260px;
+          z-index: 90;
+          transform: translateX(-100%);
+          transition: transform 0.2s ease;
+        }
+        .admin-sidebar.open {
+          transform: translateX(0);
+        }
+        .sidebar-mobile-toggle {
+          display: inline-flex;
+        }
+        .kpi-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .charts-grid,
+        .admin-form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        .kpi-grid {
+          grid-template-columns: 1fr;
+        }
+        .admin-content {
+          padding: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Protected Admin Auth Gate -->
+    <div id="adminAuthView" class="admin-auth-shell" hidden>
+      <div class="admin-auth-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <a href="/" class="brand-wordmark">AVTO RAQAM</a>
+          <div class="lang-switch" role="group">
+            <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
+            <button type="button" class="lang-btn" data-lang="ru">RU</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+        </div>
+        <div>
+          <h1 id="authHeading" style="margin:0 0 6px;font-family:var(--font-display);font-size:1.4rem;">Admin kirish</h1>
+          <p id="authSubheading" style="margin:0;color:var(--text-secondary);font-size:0.9rem;">
+            Boshqaruv paneliga kirish uchun administrator ma'lumotlarini kiriting.
+          </p>
+        </div>
+        <div id="authNotice" class="demo-notice-box" hidden></div>
+        <form id="adminAuthForm" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="form-group" id="setupNameGroup" hidden>
+            <label for="adminFullName">Administrator ismi</label>
+            <input type="text" id="adminFullName" placeholder="AVTO RAQAM Manager" />
+          </div>
+          <div class="form-group">
+            <label for="adminUsername" data-admin-i18n="lbl_username">Foydalanuvchi nomi</label>
+            <input type="text" id="adminUsername" required autocomplete="username" placeholder="admin" />
+          </div>
+          <div class="form-group">
+            <label for="adminPassword" data-admin-i18n="lbl_password">Parol</label>
+            <input type="password" id="adminPassword" required autocomplete="current-password" minlength="6" placeholder="••••••••" />
+          </div>
+          <button type="submit" id="adminAuthSubmit" class="btn-primary btn-full">Kirish</button>
+        </form>
+        <a href="/" class="btn-outline-sm btn-full" data-admin-i18n="back_to_store">← Asosiy bozorga qaytish</a>
+      </div>
+    </div>
+
+    <!-- Admin Workspace -->
+    <div id="adminWorkspace" class="admin-layout" hidden>
+      <aside id="adminSidebar" class="admin-sidebar">
+        <div class="admin-brand-row">
+          <a href="/" class="brand-wordmark">AVTO RAQAM</a>
+          <button type="button" id="sidebarCloseBtn" class="icon-btn sidebar-mobile-toggle" style="background:transparent;color:#fff;border-color:rgba(255,255,255,0.2);">✕</button>
+        </div>
+
+        <nav class="admin-nav">
+          <button type="button" class="admin-nav-btn active" data-section="overview" data-admin-i18n="nav_overview">Umumiy ko'rinish</button>
+          <button type="button" class="admin-nav-btn" data-section="plates" data-admin-i18n="nav_plates">Raqamlarni boshqarish</button>
+          <button type="button" class="admin-nav-btn" data-section="orders" data-admin-i18n="nav_orders">Buyurtmalar</button>
+          <button type="button" class="admin-nav-btn" data-section="financials" data-admin-i18n="nav_financials">Moliyaviy boshqaruv</button>
+          <button type="button" class="admin-nav-btn" data-section="telegram" data-admin-i18n="nav_telegram">Telegram Bot</button>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+          <a href="/" class="admin-nav-btn" data-admin-i18n="back_to_store">← Asosiy bozor</a>
+          <button type="button" id="adminLogoutBtn" class="admin-nav-btn" style="color:#fca5a5;" data-admin-i18n="btn_logout">Chiqish</button>
+        </div>
+      </aside>
+
+      <div class="admin-main">
+        <header class="admin-topbar">
+          <div class="admin-topbar-left">
+            <button type="button" id="sidebarOpenBtn" class="icon-btn sidebar-mobile-toggle" aria-label="Menu">☰</button>
+            <h1 id="topbarSectionTitle" class="admin-topbar-title">Umumiy ko'rinish</h1>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="lang-switch" role="group">
+              <button type="button" class="lang-btn active" data-lang="uz">UZ</button>
+              <button type="button" class="lang-btn" data-lang="ru">RU</button>
+              <button type="button" class="lang-btn" data-lang="en">EN</button>
+            </div>
+            <button type="button" id="adminThemeToggle" class="icon-btn" aria-label="Theme">
+              <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+              </svg>
+              <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </button>
+            <span id="adminUserLabel" style="font-size:0.85rem;font-weight:600;color:var(--text-secondary);"></span>
+          </div>
+        </header>
+
+        <main id="adminContent" class="admin-content"></main>
+      </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div id="adminModalBackdrop" class="modal-backdrop" hidden>
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 id="adminModalTitle"></h3>
+          <button type="button" id="adminModalClose" class="icon-btn">✕</button>
+        </div>
+        <div id="adminModalBody" class="modal-content"></div>
+      </div>
+    </div>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+    <script src="/admin.js" type="module"></script>
+  </body>
+</html>

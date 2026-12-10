@@ -1,0 +1,6 @@
+{
+  "name": "AVTO RAQAM",
+  "description": "Uzbekistan Electronic Vehicle License Plate Marketplace and Administration Dashboard",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
